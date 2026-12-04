@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       security_patches:
-        description: '应用内核安全补丁(6个:CVE-2026-80521/98260/99414/53365/F2FS sbi UAF/nftables UAF)'
+        description: '应用内核安全补丁(12个: 6个CVE/F2FS/nftables + futex/L2CAP/btmtksdio/ext4/tcp)'
         required: true
         type: boolean
         default: 'true'
@@ -410,6 +410,12 @@ jobs:
             "04-cve-2026-99414-overlayfs-cap-GKI.patch"
             "05-cve-2026-53365-vsock-zcopy-GKI.patch"
             "06-nftables-addchain-uaf.patch"
+            "07-futex-rcuwait-requeue-pi-UAF.patch"
+            "08-bluetooth-l2cap-ecred-oob-write.patch"
+            "09-bluetooth-btmtksdio-own-skb.patch"
+            "10-bluetooth-btmtksdio-oob-dma-read.patch"
+            "11-ext4-inline-dir-oob-read.patch"
+            "12-tcp-md5sig-rcu-grace.patch"
           )
           FAILED=""
           for pf in "${PATCHES[@]}"; do

@@ -184,7 +184,7 @@ index 505f8a900ec9e..35eac563f016c 100644
 +			goto out;
 +		}
 +	} else {
-+		dd = kmalloc_obj(*dd);
++		dd = kmalloc_obj(*dd, GFP_KERNEL);
  		if (!dd) {
  			r = -ENOMEM;
  			goto unlock_ret_r;
@@ -197,7 +197,7 @@ index 505f8a900ec9e..35eac563f016c 100644
 -			kfree(dd);
 -			goto unlock_ret_r;
 -		}
-+	ref = kmalloc_obj(*ref);
++	ref = kmalloc_obj(*ref, GFP_KERNEL);
 +	if (!ref) {
 +		r = -ENOMEM;
 +		goto bad;

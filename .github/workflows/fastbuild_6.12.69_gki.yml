@@ -429,7 +429,6 @@ jobs:
             "76-rfcomm-dev-add-uaf.patch"
             "81-act-csum-overlong.patch"
             "82-af-key-dump-sp-uaf.patch"
-            "86-io-uring-tctx-grace.patch"
           )
           FAILED=""
           for pf in "${PATCHES[@]}"; do

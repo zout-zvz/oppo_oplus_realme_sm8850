@@ -404,6 +404,18 @@ jobs:
           BASE="https://github.com/$GITHUB_REPOSITORY/raw/refs/heads/$GITHUB_REF_NAME/other_patch"
           # 补丁清单: 编号-文件名 (均已实测可在 6.12.69 源码 git apply 通过)
           PATCHES=(
+            "01-cve-2026-80521-afunix-scc.patch"
+            "02-cve-23234b-f2fs-sbi.patch"
+            "03-cve-2026-98260-exec-posixtimer-GKI.patch"
+            "04-cve-2026-99414-overlayfs-cap-GKI.patch"
+            "05-cve-2026-53365-vsock-zcopy-GKI.patch"
+            "06-nftables-addchain-uaf.patch"
+            "07-futex-rcuwait-requeue-pi-UAF.patch"
+            "08-bluetooth-l2cap-ecred-oob-write.patch"
+            "09-bluetooth-btmtksdio-own-skb.patch"
+            "10-bluetooth-btmtksdio-oob-dma-read.patch"
+            "11-ext4-inline-dir-oob-read.patch"
+            "12-tcp-md5sig-rcu-grace.patch"
             "13-ext4-xattr-oob.patch"
             "14-keys-kfree-sensitive.patch"
             "15-keys-serialise-instantiation.patch"

@@ -427,8 +427,16 @@ jobs:
             "74-rfcomm-close-before-transfer.patch"
             "75-rfcomm-listener-child-unlink.patch"
             "76-rfcomm-dev-add-uaf.patch"
+            "79-mm-cow-tlb-flush.patch"
+            "80-hugetlbfs-fallocate-overflow.patch"
             "81-act-csum-overlong.patch"
             "82-af-key-dump-sp-uaf.patch"
+            "83-phonet-can-respond-uaf.patch"
+            "84-tcp-rto-backoff-shift.patch"
+            "85-ntfs3-wof-oob-write.patch"
+            "87-ipv6-gro-ext-hdr-limit.patch"
+            "88-ipv6-ext-hdr-limits.patch"
+            "89-rose-ccitt-oob.patch"
           )
           FAILED=""
           for pf in "${PATCHES[@]}"; do

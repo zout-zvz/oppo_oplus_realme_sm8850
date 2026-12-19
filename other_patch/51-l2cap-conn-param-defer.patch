@@ -177,7 +177,7 @@ index 56276caf655a6..0f1d7c623f9f1 100644
 +{
 +	struct le_conn_update_data *d;
 +
-+	d = kzalloc_obj(*d);
++	d = kzalloc_obj(*d, GFP_KERNEL);
 +	if (!d)
 +		return;
 +

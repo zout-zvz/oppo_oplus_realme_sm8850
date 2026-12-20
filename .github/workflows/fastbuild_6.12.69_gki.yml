@@ -429,6 +429,9 @@ jobs:
             "76-rfcomm-dev-add-uaf.patch"
             "81-act-csum-overlong.patch"
             "82-af-key-dump-sp-uaf.patch"
+            "83-bluetooth-smp-xcoord-check.patch"
+            "84-net-skbuff-splice-refcount.patch"
+            "85-net-skbuff-copyfrag-refcount.patch"
           )
           FAILED=""
           for pf in "${PATCHES[@]}"; do

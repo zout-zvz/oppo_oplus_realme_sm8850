@@ -1,0 +1,100 @@
+﻿diff --git a/include/linux/skbuff.h b/include/linux/skbuff.h
+index 7b10616..2abc1e6 100644
+--- a/include/linux/skbuff.h
++++ b/include/linux/skbuff.h
+@@ -269,6 +269,7 @@
+ 	SKB_WITH_OVERHEAD((PAGE_SIZE << (ORDER)) - (X))
+ #define SKB_MAX_HEAD(X)		(SKB_MAX_ORDER((X), 0))
+ #define SKB_MAX_ALLOC		(SKB_MAX_ORDER(0, 2))
++#define SKB_MAX_RX_HEADROOM	(U16_MAX / 2)
+ 
+ /* return minimum truesize of one skb containing X bytes of data */
+ #define SKB_TRUESIZE(X) ((X) +						\
+diff --git a/include/net/dropreason-core.h b/include/net/dropreason-core.h
+index 4748680..f48ff42 100644
+--- a/include/net/dropreason-core.h
++++ b/include/net/dropreason-core.h
+@@ -92,6 +92,7 @@
+ 	FN(PACKET_SOCK_ERROR)		\
+ 	FN(TC_CHAIN_NOTFOUND)		\
+ 	FN(TC_RECLASSIFY_LOOP)		\
++	FN(SKB_RX_HEADROOM)		\
+ 	FNe(MAX)
+ 
+ /**
+@@ -418,6 +419,11 @@ enum skb_drop_reason {
+ 	 * iterations.
+ 	 */
+ 	SKB_DROP_REASON_TC_RECLASSIFY_LOOP,
++	/**
++	 * @SKB_DROP_REASON_SKB_RX_HEADROOM: accumulated receive headroom
++	 * exceeds the header-offset budget.
++	 */
++	SKB_DROP_REASON_SKB_RX_HEADROOM,
+ 	/**
+ 	 * @SKB_DROP_REASON_MAX: the maximum of core drop reasons, which
+ 	 * shouldn't be used as a real 'reason' - only for tracing code gen
+diff --git a/net/core/dev.c b/net/core/dev.c
+index b36267e..8a559e0 100644
+--- a/net/core/dev.c
++++ b/net/core/dev.c
+@@ -5558,6 +5558,7 @@ static inline int nf_ingress(struct sk_buff *skb, struct packet_type **pt_prev,
+ static int __netif_receive_skb_core(struct sk_buff **pskb, bool pfmemalloc,
+ 				    struct packet_type **ppt_prev)
+ {
++	enum skb_drop_reason drop_reason = SKB_DROP_REASON_UNHANDLED_PROTO;
+ 	struct packet_type *ptype, *pt_prev;
+ 	rx_handler_func_t *rx_handler;
+ 	struct sk_buff *skb = *pskb;
+@@ -5572,6 +5573,10 @@ static int __netif_receive_skb_core(struct sk_buff **pskb, bool pfmemalloc,
+ 	trace_netif_receive_skb(skb);
+ 
+ 	orig_dev = skb->dev;
++	if (unlikely(skb_headroom(skb) > SKB_MAX_RX_HEADROOM)) {
++		drop_reason = SKB_DROP_REASON_SKB_RX_HEADROOM;
++		goto drop;
++	}
+ 
+ 	skb_reset_network_header(skb);
+ 	if (!skb_transport_header_was_set(skb))
+@@ -5747,7 +5752,7 @@ drop:
+ 			dev_core_stats_rx_dropped_inc(skb->dev);
+ 		else
+ 			dev_core_stats_rx_nohandler_inc(skb->dev);
+-		kfree_skb_reason(skb, SKB_DROP_REASON_UNHANDLED_PROTO);
++		kfree_skb_reason(skb, drop_reason);
+ 		/* Jamal, now you will not able to escape explaining
+ 		 * me how you were going to use this. :-)
+ 		 */
+diff --git a/net/ipv4/ip_input.c b/net/ipv4/ip_input.c
+index 7b092ba..34696c0 100644
+--- a/net/ipv4/ip_input.c
++++ b/net/ipv4/ip_input.c
+@@ -205,6 +205,12 @@ resubmit:
+ 		ret = INDIRECT_CALL_2(ipprot->handler, tcp_v4_rcv, udp_rcv,
+ 				      skb);
+ 		if (ret < 0) {
++			if (unlikely(skb_headroom(skb) > SKB_MAX_RX_HEADROOM)) {
++				__IP_INC_STATS(net, IPSTATS_MIB_INDISCARDS);
++				kfree_skb_reason(skb,
++						 SKB_DROP_REASON_SKB_RX_HEADROOM);
++				return;
++			}
+ 			protocol = -ret;
+ 			goto resubmit;
+ 		}
+diff --git a/net/ipv6/ip6_input.c b/net/ipv6/ip6_input.c
+index 70c0e16..39e3619 100644
+--- a/net/ipv6/ip6_input.c
++++ b/net/ipv6/ip6_input.c
+@@ -436,6 +436,10 @@ resubmit_final:
+ 		ret = INDIRECT_CALL_2(ipprot->handler, tcp_v6_rcv, udpv6_rcv,
+ 				      skb);
+ 		if (ret > 0) {
++			if (unlikely(skb_headroom(skb) > SKB_MAX_RX_HEADROOM)) {
++				SKB_DR_SET(reason, SKB_RX_HEADROOM);
++				goto discard;
++			}
+ 			if (ipprot->flags & INET6_PROTO_FINAL) {
+ 				/* Not an extension header, most likely UDP
+ 				 * encapsulation. Use return value as nexthdr

@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       security_patches:
-        description: '应用内核安全补丁(89个: 25稳定 + 56次要 + 3适配A档 + 5 A档clean)'
+        description: '应用内核安全补丁(92个: 25稳定 + 56次要 + 3适配A档 + 5 A档clean + 3 CVE/次要)'
         required: true
         type: boolean
         default: 'true'
@@ -493,6 +493,9 @@ jobs:
             "95-perf-event-function-call-uaf.patch"
             "96-ipv6-forward-proxy-uaf.patch"
             "97-mm-migrate-device-anon-rmap-uaf.patch"
+            "98-net-tls-copy-cursor-cve-2026-145930.patch"
+            "99-maple-tree-rcu-null-deref.patch"
+            "100-net-decap-headroom-overflow.patch"
           )
           FAILED=""
           for pf in "${PATCHES[@]}"; do

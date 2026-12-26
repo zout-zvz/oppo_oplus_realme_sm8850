@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       security_patches:
-        description: '应用内核安全补丁(119个·小米树12.22基线: 25稳定+56次要+3适配A档+5clean+1tls+29漏掉高危)'
+        description: '应用内核安全补丁(122个·小米树12.22基线: 25稳定+56次要+3适配A档+5clean+1tls+29漏掉高危)'
         required: true
         type: boolean
         default: 'true'
@@ -523,6 +523,9 @@ jobs:
             "125-bluetooth-hci-core-reg-race.patch"
             "126-bluetooth-mgmt-unconf-race.patch"
             "127-bluetooth-bnep-oob.patch"
+            "128-sctp-strreset-bitmask-underflow.patch"
+            "129-l2cap-ecred-hold-chan-uaf.patch"
+            "130-bluetooth-hci-sync-accept-list-uaf.patch"
           )
           FAILED=""
           for pf in "${PATCHES[@]}"; do

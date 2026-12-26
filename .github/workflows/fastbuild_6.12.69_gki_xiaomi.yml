@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       security_patches:
-        description: '应用内核安全补丁(122个·小米树12.22基线: 25稳定+56次要+3适配A档+5clean+1tls+29漏掉高危)'
+        description: '应用内核安全补丁(121个·小米树12.22基线: 25稳定+56次要+3适配A档+5clean+1tls+29漏掉高危)'
         required: true
         type: boolean
         default: 'true'
@@ -512,7 +512,6 @@ jobs:
             "114-vsock-flush-order.patch"
             "115-sctp-stop-processing.patch"
             "116-bluetooth-eir-oob.patch"
-            "117-usb-dwc3-uaf.patch"
             "118-mm-pagewalk-stale.patch"
             "119-xfrm6-input-oob.patch"
             "120-ext4-hash-trailer-oob.patch"

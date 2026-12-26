@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       security_patches:
-        description: '应用内核安全补丁(90个·小米树12.22基线: 25稳定+56次要+3适配A档+5clean+1 CVE-2026-145930)'
+        description: '应用内核安全补丁(119个·小米树12.22基线: 25稳定+56次要+3适配A档+5clean+1tls+29漏掉高危)'
         required: true
         type: boolean
         default: 'true'
@@ -494,6 +494,35 @@ jobs:
             "96-ipv6-forward-proxy-uaf.patch"
             "97-mm-migrate-device-anon-rmap-uaf.patch"
             "98-net-tls-copy-cursor-cve-2026-145930.patch"
+            "099-bluetooth-hci-core-rpa-work.patch"
+            "100-bluetooth-hci-sync-accept-list-lock.patch"
+            "101-ipv6-fib6-walker-replace.patch"
+            "102-selinux-policydb-permcount.patch"
+            "103-bluetooth-hci-event-le-list-uaf.patch"
+            "104-ipv6-finish-output2-uaf.patch"
+            "105-usb-usbfs-release-uaf.patch"
+            "106-ipv6-seg6-ipip-cb.patch"
+            "107-net-packet-txring-defer.patch"
+            "108-xfrm-espintcp-uaf.patch"
+            "109-tcp-ao-connect-uaf.patch"
+            "110-tls-device-append-frag-oob.patch"
+            "111-hugetlb-swap-fork.patch"
+            "112-bluetooth-iso-listener-uaf.patch"
+            "113-smack-sigiotask-uaf.patch"
+            "114-vsock-flush-order.patch"
+            "115-sctp-stop-processing.patch"
+            "116-bluetooth-eir-oob.patch"
+            "117-usb-dwc3-uaf.patch"
+            "118-mm-pagewalk-stale.patch"
+            "119-xfrm6-input-oob.patch"
+            "120-ext4-hash-trailer-oob.patch"
+            "121-ipv6-div-by-zero.patch"
+            "122-bluetooth-mgmt-discovery-null.patch"
+            "123-ipv6-fib6-walker-uaf.patch"
+            "124-btusb-rx-work-uaf.patch"
+            "125-bluetooth-hci-core-reg-race.patch"
+            "126-bluetooth-mgmt-unconf-race.patch"
+            "127-bluetooth-bnep-oob.patch"
           )
           FAILED=""
           for pf in "${PATCHES[@]}"; do

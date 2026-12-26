@@ -1,7 +1,7 @@
 From 4ce6e2d2e38055b2012bd5fdb0c8a8183c8a1b0c Mon Sep 17 00:00:00 2001
 From: Kyle Zeng <kylebot@openai.com>
 Date: Tue, 1 Sep 2026 07:20:01 -0400
-Subject: [PATCH] net/packet: defer vmalloc TX_RING free until skbs finish
+Subject: [PATCH] net/packet: defer vmalloc TX_RING free until skbs finish (adapted kzalloc_flex->kzalloc+struct_size for 6.12.69)
 
 [ Upstream commit 992cc9f94ca924089a506ba9b327caa9af797529 ]
 
@@ -185,7 +185,7 @@ index cfda2f9a8e1c3..b0021b41b2289 100644
 -	pg_vec = kcalloc(block_nr, sizeof(struct pgv), GFP_KERNEL | __GFP_NOWARN);
 -	if (unlikely(!pg_vec))
 -		goto out;
-+	vec = kzalloc_flex(*vec, pg_vec, block_nr, GFP_KERNEL | __GFP_NOWARN);
++	vec = kzalloc(struct_size(vec, pg_vec, block_nr), GFP_KERNEL | __GFP_NOWARN);
 +	if (unlikely(!vec))
 +		return NULL;
 +	vec->order = order;
@@ -199,7 +199,7 @@ index cfda2f9a8e1c3..b0021b41b2289 100644
 +
 +		if (tx_ring && !vec->deferred &&
 +		    is_vmalloc_addr(pg_vec[i].buffer)) {
-+			vec->deferred = kzalloc_obj(*vec->deferred,
++			vec->deferred = kzalloc(sizeof(*vec->deferred),
 +						    GFP_KERNEL | __GFP_NOWARN);
 +			if (!vec->deferred)
 +				goto out_free_pgvec;

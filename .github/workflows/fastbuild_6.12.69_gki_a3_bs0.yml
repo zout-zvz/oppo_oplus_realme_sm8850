@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       security_patches:
-        description: 'A3二分定位 S0: 仅应用旧版 conservative81 中已实测能开机的子集(03已由AOSP内置, 08用AOSP适配版, 共80个); 用于判断卡开机是否来自后加40个补丁';
+        description: 'A3二分定位 S0: 仅应用旧版 conservative81 中已实测能开机的子集(03已由AOSP内置, 08用AOSP适配版, 共80个); 用于判断卡开机是否来自后加40个补丁'
         required: true
         type: boolean
         default: 'true'

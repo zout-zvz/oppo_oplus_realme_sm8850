@@ -1,0 +1,29 @@
+From 1b40420c3ca118d8073c3f8a9a2dd89cfaccb34c Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Wed Nov 18 01:34:29 2026 -0800
+Subject: UPSTREAM: mm: memcontrol: fix NULL pointer deref and UAF from high_work_func() on dying memcg
+
+diff --git a/mm/memcontrol.c b/mm/memcontrol.c
+index 4cf940d..6711f43 100644
+--- a/mm/memcontrol.c
++++ b/mm/memcontrol.c
+@@ -1983,7 +1983,10 @@ static void high_work_func(struct work_struct *work)
+ 	struct mem_cgroup *memcg;
+ 
+ 	memcg = container_of(work, struct mem_cgroup, high_work);
++	if (!css_tryget_online(&memcg->css))
++		return;
+ 	reclaim_high(memcg, MEMCG_CHARGE_BATCH, GFP_KERNEL);
++	css_put(&memcg->css);
+ }
+ 
+ /*
+@@ -3730,6 +3733,8 @@ static void mem_cgroup_css_offline(struct cgroup_subsys_state *css)
+ 
+ 	page_counter_set_min(&memcg->memory, 0);
+ 	page_counter_set_low(&memcg->memory, 0);
++	page_counter_set_high(&memcg->memory, PAGE_COUNTER_MAX);
++	page_counter_set_high(&memcg->swap, PAGE_COUNTER_MAX);
+ 
+ 	zswap_memcg_offline_cleanup(memcg);
+ 

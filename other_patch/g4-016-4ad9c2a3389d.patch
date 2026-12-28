@@ -1,0 +1,18 @@
+From 4ad9c2a3389db4006ba2d54e493f8958c2471547 Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Tue Dec 01 04:41:38 2026 -0800
+Subject: UPSTREAM: HID: wacom: Write shared touch initial status only once
+
+diff --git a/drivers/hid/wacom_sys.c b/drivers/hid/wacom_sys.c
+index 8acc8ff..09b766e 100644
+--- a/drivers/hid/wacom_sys.c
++++ b/drivers/hid/wacom_sys.c
+@@ -2361,7 +2361,7 @@ static void wacom_set_shared_values(struct wacom_wac *wacom_wac)
+ 		 * match historic default.
+ 		 */
+ 		if (wacom_wac->is_soft_touch_switch)
+-			wacom_wac->shared->is_touch_on = true;
++			WRITE_ONCE(wacom_wac->shared->is_touch_on, true);
+ 	}
+ 
+ 	if (wacom_wac->features.device_type & WACOM_DEVICETYPE_TOUCH) {

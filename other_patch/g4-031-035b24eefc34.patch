@@ -1,0 +1,22 @@
+From 035b24eefc3458157aacce7bc79924e6b51ed778 Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Mon Nov 16 09:18:04 2026 +0000
+Subject: UPSTREAM: Bluetooth: RFCOMM: fix NULL dereference of dlc->session in RFCOMM_CONNINFO
+
+diff --git a/net/bluetooth/rfcomm/sock.c b/net/bluetooth/rfcomm/sock.c
+index 236a068..8956065 100644
+--- a/net/bluetooth/rfcomm/sock.c
++++ b/net/bluetooth/rfcomm/sock.c
+@@ -780,8 +780,10 @@ static int rfcomm_sock_getsockopt_old(struct socket *sock, int optname, char __u
+ 		break;
+ 
+ 	case RFCOMM_CONNINFO:
+-		if (sk->sk_state != BT_CONNECTED &&
+-					!rfcomm_pi(sk)->dlc->defer_setup) {
++		if ((sk->sk_state != BT_CONNECTED &&
++		     !(sk->sk_state == BT_CONNECT2 &&
++		       rfcomm_pi(sk)->dlc->defer_setup)) ||
++		    !rfcomm_pi(sk)->dlc->session) {
+ 			err = -ENOTCONN;
+ 			break;
+ 		}

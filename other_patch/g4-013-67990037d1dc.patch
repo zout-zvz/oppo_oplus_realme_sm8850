@@ -1,0 +1,37 @@
+From 67990037d1dc2e699900b12b5f4cefc8c92fa7de Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Tue Dec 01 10:11:02 2026 -0800
+Subject: BACKPORT: exfat: bound uniname advance in exfat_find_dir_entry()
+
+diff --git a/fs/exfat/dir.c b/fs/exfat/dir.c
+index 1c428f7..6cf7d984 100644
+--- a/fs/exfat/dir.c
++++ b/fs/exfat/dir.c
+@@ -1103,6 +1103,7 @@ int exfat_find_dir_entry(struct super_block *sb, struct exfat_inode_info *ei,
+ 			brelse(bh);
+ 			if (entry_type == TYPE_EXTEND) {
+ 				unsigned short entry_uniname[16], unichar;
++				unsigned int offset;
+ 
+ 				if (step != DIRENT_STEP_NAME ||
+ 				    name_len >= MAX_NAME_LENGTH) {
+@@ -1110,12 +1111,14 @@ int exfat_find_dir_entry(struct super_block *sb, struct exfat_inode_info *ei,
+ 					continue;
+ 				}
+ 
+-				if (++order == 2)
+-					uniname = p_uniname->name;
+-				else
+-					uniname += EXFAT_FILE_NAME_LEN;
+-
++				offset = (++order - 2) * EXFAT_FILE_NAME_LEN;
+ 				len = exfat_extract_uni_name(ep, entry_uniname);
++				if (offset > MAX_NAME_LENGTH ||
++				    len > MAX_NAME_LENGTH - offset) {
++					step = DIRENT_STEP_FILE;
++					continue;
++				}
++				uniname = p_uniname->name + offset;
+ 				name_len += len;
+ 
+ 				unichar = *(uniname+len);

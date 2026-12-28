@@ -1,0 +1,37 @@
+From 80072c78f9837307656597b98bacaa0d08f1fc89 Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Tue Dec 01 11:05:05 2026 +0000
+Subject: UPSTREAM: bpf: Free reuseport cBPF prog after RCU grace period.
+
+diff --git a/net/core/filter.c b/net/core/filter.c
+index 7813b46..db234d8 100644
+--- a/net/core/filter.c
++++ b/net/core/filter.c
+@@ -1653,15 +1653,24 @@ int sk_reuseport_attach_bpf(u32 ufd, struct sock *sk)
+ 	return err;
+ }
+ 
++static void sk_reuseport_prog_free_rcu(struct rcu_head *rcu)
++{
++	struct bpf_prog_aux *aux = container_of(rcu, struct bpf_prog_aux, rcu);
++	struct bpf_prog *prog = aux->prog;
++
++	bpf_release_orig_filter(prog);
++	bpf_prog_free(prog);
++}
++
+ void sk_reuseport_prog_free(struct bpf_prog *prog)
+ {
+ 	if (!prog)
+ 		return;
+ 
+-	if (prog->type == BPF_PROG_TYPE_SK_REUSEPORT)
+-		bpf_prog_put(prog);
++	if (bpf_prog_was_classic(prog))
++		call_rcu(&prog->aux->rcu, sk_reuseport_prog_free_rcu);
+ 	else
+-		bpf_prog_destroy(prog);
++		bpf_prog_put(prog);
+ }
+ 
+ struct bpf_scratchpad {

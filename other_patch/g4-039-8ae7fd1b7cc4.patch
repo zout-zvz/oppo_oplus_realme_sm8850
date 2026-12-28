@@ -1,0 +1,24 @@
+From 8ae7fd1b7cc45043da9e16dee05dd813cd9b8ef0 Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Tue Oct 27 03:59:39 2026 -0700
+Subject: UPSTREAM: ALSA: usb-audio: Fix DMA buffer out-of-bounds write when fill_max is set
+
+diff --git a/sound/usb/endpoint.c b/sound/usb/endpoint.c
+index 133ef3a..953d02d6 100644
+--- a/sound/usb/endpoint.c
++++ b/sound/usb/endpoint.c
+@@ -1181,10 +1181,12 @@ static int data_ep_set_params(struct snd_usb_endpoint *ep)
+ 				<< (16 - ep->datainterval);
+ 	}
+ 
+-	if (ep->fill_max)
++	if (ep->fill_max) {
+ 		ep->curpacksize = ep->maxpacksize;
+-	else
++		maxsize = ep->curpacksize;
++	} else {
+ 		ep->curpacksize = maxsize;
++	}
+ 
+ 	if (snd_usb_get_speed(chip->dev) != USB_SPEED_FULL) {
+ 		packs_per_ms = 8 >> ep->datainterval;

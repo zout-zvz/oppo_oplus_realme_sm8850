@@ -1,0 +1,36 @@
+From 98688c6828567c849bb3a5b43d5af8d683badaab Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Mon Dec 21 12:05:23 2026 +0000
+Subject: UPSTREAM: Bluetooth: SCO: Fix use-after-free in sco_recv_frame() due to missing sock_hold
+
+diff --git a/net/bluetooth/sco.c b/net/bluetooth/sco.c
+index 08118d3..d1746f8 100644
+--- a/net/bluetooth/sco.c
++++ b/net/bluetooth/sco.c
+@@ -339,7 +339,7 @@ static void sco_recv_frame(struct sco_conn *conn, struct sk_buff *skb)
+ 	struct sock *sk;
+ 
+ 	sco_conn_lock(conn);
+-	sk = conn->sk;
++	sk = sco_sock_hold(conn);
+ 	sco_conn_unlock(conn);
+ 
+ 	if (!sk)
+@@ -348,11 +348,15 @@ static void sco_recv_frame(struct sco_conn *conn, struct sk_buff *skb)
+ 	BT_DBG("sk %p len %u", sk, skb->len);
+ 
+ 	if (sk->sk_state != BT_CONNECTED)
+-		goto drop;
++		goto drop_put;
+ 
+-	if (!sock_queue_rcv_skb(sk, skb))
++	if (!sock_queue_rcv_skb(sk, skb)) {
++		sock_put(sk);
+ 		return;
++	}
+ 
++drop_put:
++	sock_put(sk);
+ drop:
+ 	kfree_skb(skb);
+ }

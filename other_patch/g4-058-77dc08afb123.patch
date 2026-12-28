@@ -1,0 +1,36 @@
+From 77dc08afb123a6226d9c07dba6cf2d46f0d409a0 Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Fri Sep 25 22:27:41 2026 +0000
+Subject: UPSTREAM: Bluetooth: ISO: fix UAF in iso_recv_frame
+
+diff --git a/net/bluetooth/iso.c b/net/bluetooth/iso.c
+index a48a286..42d659f 100644
+--- a/net/bluetooth/iso.c
++++ b/net/bluetooth/iso.c
+@@ -553,7 +553,7 @@ static void iso_recv_frame(struct iso_conn *conn, struct sk_buff *skb)
+ 	struct sock *sk;
+ 
+ 	iso_conn_lock(conn);
+-	sk = conn->sk;
++	sk = iso_sock_hold(conn);
+ 	iso_conn_unlock(conn);
+ 
+ 	if (!sk)
+@@ -562,11 +562,15 @@ static void iso_recv_frame(struct iso_conn *conn, struct sk_buff *skb)
+ 	BT_DBG("sk %p len %d", sk, skb->len);
+ 
+ 	if (sk->sk_state != BT_CONNECTED)
+-		goto drop;
++		goto drop_put;
+ 
+-	if (!sock_queue_rcv_skb(sk, skb))
++	if (!sock_queue_rcv_skb(sk, skb)) {
++		sock_put(sk);
+ 		return;
++	}
+ 
++drop_put:
++	sock_put(sk);
+ drop:
+ 	kfree_skb(skb);
+ }

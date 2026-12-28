@@ -1,0 +1,27 @@
+From 673736478fd86f68cc6e10f8fe42dfbc256b5098 Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Fri Oct 02 10:28:53 2026 +0000
+Subject: BACKPORT: ANDROID: KVM: arm64: Verify pinned pages match THP PFNs in __pkvm_pgtable_stage2_split()
+
+diff --git a/arch/arm64/kvm/mmu.c b/arch/arm64/kvm/mmu.c
+index 16f3635a..8e2bed6 100644
+--- a/arch/arm64/kvm/mmu.c
++++ b/arch/arm64/kvm/mmu.c
+@@ -2099,6 +2099,17 @@ int __pkvm_pgtable_stage2_split(struct kvm_vcpu *vcpu, phys_addr_t ipa, size_t s
+ 		goto end;
+ 	}
+ 
++	/*
++	 * Ensure userspace has not remapped the HVA since the huge page was
++	 * donated; every newly pinned page's PFN (HPA) must match ppage.
++	 */
++	for (p = 0; p < nr_pages; p++) {
++		if (page_to_pfn(pages[p]) != page_to_pfn(ppage->page) + 1 + p) {
++			ret = -EFAULT;
++			goto end;
++		}
++	}
++
+ 	ret = kvm_call_hyp_nvhe(__pkvm_host_split_guest, ipa >> PAGE_SHIFT, size);
+ 	if (ret)
+ 		goto end;

@@ -1,0 +1,26 @@
+From bf40edc3023e5873ba55c3b4c8d61f75842e39b6 Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Mon Sep 28 17:10:56 2026 -0700
+Subject: FROMLIST: KVM: arm64: Transfer the hyp stack pages out of the host stage-2
+
+diff --git a/arch/arm64/kvm/hyp/nvhe/setup.c b/arch/arm64/kvm/hyp/nvhe/setup.c
+index f461789..bd12326 100644
+--- a/arch/arm64/kvm/hyp/nvhe/setup.c
++++ b/arch/arm64/kvm/hyp/nvhe/setup.c
+@@ -310,6 +310,16 @@ static int fix_host_ownership(void)
+ 			return ret;
+ 	}
+ 
++	/* The stacks sit in the private VA range, not the linear map. */
++	for (i = 0; i < hyp_nr_cpus; i++) {
++		struct kvm_nvhe_init_params *params = per_cpu_ptr(&kvm_init_params, i);
++		u64 start = params->stack_hyp_va - NVHE_STACK_SIZE;
++
++		ret = kvm_pgtable_walk(&pkvm_pgtable, start, NVHE_STACK_SIZE, &walker);
++		if (ret)
++			return ret;
++	}
++
+ 	return 0;
+ }
+ 

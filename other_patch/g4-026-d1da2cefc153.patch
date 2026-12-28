@@ -1,0 +1,38 @@
+From d1da2cefc15354845f3296e042ff7ff381f2b6fa Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Mon Nov 16 14:15:15 2026 +0000
+Subject: BACKPORT: tracing: Set the trace clock before registering the histogram trigger
+
+diff --git a/kernel/trace/trace_events_hist.c b/kernel/trace/trace_events_hist.c
+index 761d56e..8b00347 100644
+--- a/kernel/trace/trace_events_hist.c
++++ b/kernel/trace/trace_events_hist.c
+@@ -6550,12 +6550,6 @@ static int hist_register_trigger(char *glob,
+ 		data->ops = &event_hist_trigger_named_ops;
+ 	}
+ 
+-	if (data->ops->init) {
+-		ret = data->ops->init(data);
+-		if (ret < 0)
+-			goto out;
+-	}
+-
+ 	if (hist_data->enable_timestamps) {
+ 		char *clock = hist_data->attrs->clock;
+ 
+@@ -6568,6 +6562,15 @@ static int hist_register_trigger(char *glob,
+ 		tracing_set_filter_buffering(file->tr, true);
+ 	}
+ 
++	if (data->ops->init) {
++		ret = data->ops->init(data);
++		if (ret < 0) {
++			if (hist_data->enable_timestamps)
++				tracing_set_filter_buffering(file->tr, false);
++			goto out;
++		}
++	}
++
+ 	if (named_data)
+ 		destroy_hist_data(hist_data);
+  out:

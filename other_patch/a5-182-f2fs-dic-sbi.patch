@@ -1,5 +1,5 @@
 diff --git a/fs/f2fs/compress.c b/fs/f2fs/compress.c
-index 5440022..f1d98ef 100644
+index 2b47ec9..b18d7d2 100644
 --- a/fs/f2fs/compress.c
 +++ b/fs/f2fs/compress.c
 @@ -1648,7 +1648,7 @@ static int f2fs_prepare_decomp_mem(struct decompress_io_ctx *dic,

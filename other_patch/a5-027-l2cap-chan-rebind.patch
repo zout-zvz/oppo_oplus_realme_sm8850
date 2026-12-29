@@ -1,5 +1,5 @@
 diff --git a/net/bluetooth/l2cap_core.c b/net/bluetooth/l2cap_core.c
-index f70c1ff..868e5c6 100644
+index ebd3d64..bb568fc 100644
 --- a/net/bluetooth/l2cap_core.c
 +++ b/net/bluetooth/l2cap_core.c
 @@ -597,6 +597,10 @@ void __l2cap_chan_add(struct l2cap_conn *conn, struct l2cap_chan *chan)
@@ -24,7 +24,7 @@ index f70c1ff..868e5c6 100644
  		err = -EBUSY;
  		goto chan_unlock;
 diff --git a/net/bluetooth/l2cap_sock.c b/net/bluetooth/l2cap_sock.c
-index 723826b..88a3d55 100644
+index 6ebe036..fb244fa 100644
 --- a/net/bluetooth/l2cap_sock.c
 +++ b/net/bluetooth/l2cap_sock.c
 @@ -110,6 +110,7 @@ static int l2cap_sock_bind(struct socket *sock, struct sockaddr *addr, int alen)

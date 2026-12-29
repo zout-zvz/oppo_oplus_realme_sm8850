@@ -1,0 +1,27 @@
+From 1806c477cf0fa74689627c4f8d65b48a8ac2b845 Mon Sep 17 00:00:00 2001
+From: upstream
+Date: Wed Oct 28 10:46:47 2026 -0700
+Subject: UPSTREAM: xhci: Prevent invalid vdev dereference during sideband unregister
+
+diff --git a/drivers/usb/host/xhci.c b/drivers/usb/host/xhci.c
+index 4962f0b..b703af1 100644
+--- a/drivers/usb/host/xhci.c
++++ b/drivers/usb/host/xhci.c
+@@ -4284,10 +4284,13 @@ static int xhci_setup_device(struct usb_hcd *hcd, struct usb_device *udev,
+ 		dev_warn(&udev->dev, "Device not responding to setup %s.\n", act);
+ 
+ 		mutex_unlock(&xhci->mutex);
+-		ret = xhci_disable_and_free_slot(xhci, udev->slot_id);
+-		if (!ret) {
+-			if (xhci_alloc_dev(hcd, udev) == 1)
+-				xhci_setup_addressable_virt_dev(xhci, udev);
++
++		if (!virt_dev->sideband) {
++			ret = xhci_disable_and_free_slot(xhci, udev->slot_id);
++			if (!ret) {
++				if (xhci_alloc_dev(hcd, udev) == 1)
++					xhci_setup_addressable_virt_dev(xhci, udev);
++			}
+ 		}
+ 		kfree(command->completion);
+ 		kfree(command);
